@@ -52,7 +52,7 @@
 	}
 
 	//this is setup for the different modes
-	let questiontype, difficulty, year, mode, pkey, questionnum, imgpath, time, totaltime, accuracy, imgpathcheck, answervalue, currentquestion, interval, alertboxcondition, abouttime, timeelapsedstring, accuracystring, datetime, newlog;
+	let questiontype, difficulty, year, mode, questionnum, imgpath, time, totaltime, accuracy, imgpathcheck, answervalue, currentquestion, interval, alertboxcondition, abouttime, timeelapsedstring, accuracystring, datetime, newlog, imagepaths, pquestionlist;
 	let questionstotal = 0
 	let questionscorrect = 0
 	let score = 0
@@ -63,36 +63,24 @@
 	var answerkey = {};
 	fetch("answers.json")
 	.then(response => response.json())
-	.then(data => answerkey = data)
-	
+	.then(function(data) {
+		answerkey = data;
+		imagepaths = Object.keys(data);
+	})
 
-	//update these numbers you go, the number is the amount of questions in that category
-	const maxnum = {
-	invitationalsalgebra: "172",
-	invitationalsgeometry: "144",
-	invitationalscalculus: "92",
-	invitationalsstatistics: "67",
-	invitationalsanyquestions: "480",
-	districtalgebra: "89",
-	districtgeometry: "68",
-	districtcalculus: "45",
-	districtstatistics: "36",
-	districtanyquestions: "240",
-	regionalalgebra: "79",
-	regionalgeometry: "71",
-	regionalcalculus: "48",
-	regionalstatistics: "42",
-	regionalanyquestions: "240",
-	statealgebra: "83",
-	stategeometry: "74",
-	statecalculus: "48",
-	statestatistics: "35",
-	stateanyquestions: "240",
-	anytestalgebra: "423",
-	anytestgeometry: "357",
-	anytestcalculus: "233",
-	anyteststatistics: "180",
-	anytestanyquestions: "1200",
+	const qualifiers = {
+		invitationals: ["-A-", "-B-"],
+		"invitational a": ["-A-"],
+		"invitational b": ["-B-"],
+		district: ["-D-"],
+		regional: ["-R-"],
+		state: ["-S-"],
+		anytest: ["-A-", "-B-", "-D-", "-R-", "-S-"],
+		algebra: ["-X."],
+		geometry: ["-G."],
+		statistics: ["-T."],
+		calculus: ["-C."],
+		anyquestions: ["-X.", "-G.", "-T.", "-C."]
 	}
 
 	const categoryname = {
@@ -191,61 +179,58 @@
 	document.getElementById("rtestsettings").style.display = "block";
 	currentpage = "rtestsettings";
 	})
-		
-	//this function and randomQuestion give a question that is not repeated
-	function numList() {
-	for (let i = 0; i < Number(maxnum[pkey]); i++) {
-	var j = i + 1
-	numlist[i] = j.toString();
-	}}
 
-	function randomQuestion() {
-	var numtemp = Math.floor(Math.random() * Number(maxnum[pkey]));
-	questionnum = numlist[numtemp];
-	numlist.splice(numtemp, 1);
-	var maxnumnew = Number(maxnum[pkey])-1
-	maxnum[pkey] = maxnumnew.toString()
+	function createImageList(difficulty, questiontype) {
+		var difficultyqualifiers = qualifiers[difficulty]
+		var questionqualifiers = qualifiers[questiontype]
+
+		var imagelist = imagepaths.filter(function(path) {
+			let truth1, truth2 = false
+			for (const qualifier of difficultyqualifiers) {
+				truth1 = (truth1 || path.includes(qualifier))
+			}
+
+			for (const qualifier of questionqualifiers) {
+				truth2 = (truth2 || path.includes(qualifier))
+			}
+
+			return (truth1 && truth2)
+		})
+
+		return imagelist
+	}
+
+	function randomQuestion(questionarray) {
+		var numtemp = Math.floor(Math.random() * Number(questionarray.length));
+		var questionpath = questionarray[numtemp];
+		questionarray.splice(numtemp, 1);
+		return questionpath
 	}
 
 	//this function creates a list of random questions for rtest mode
 	function randomquestionListMaker() {
-		pkey = difficulty + "algebra";
-		numList();
+		var imagelist1 = createImageList(difficulty, "algebra")
 		for (let i = 1; i < 22; i++) {
-			randomQuestion();
-			imgpath = "questions/practice/" + difficulty + "/" + "algebra" + "/" + questionnum + ".webp";
-			questionlist[i] = imgpath
+			questionlist[i] = randomQuestion(imagelist1);
 		}
-		pkey = difficulty + "geometry";
-		numlist.length = 0;
-		numList();
+		var imagelist2 = createImageList(difficulty, "geometry")
 		for (let i = 22; i < 40; i++) {
-			randomQuestion();
-			imgpath = "questions/practice/" + difficulty + "/" + "geometry" + "/" + questionnum + ".webp";
-			questionlist[i] = imgpath
+			questionlist[i] = randomQuestion(imagelist2);
 		}
-		pkey = difficulty + "calculus";
-		numlist.length = 0;
-		numList();
+		var imagelist3 = createImageList(difficulty, "calculus")
 		for (let i = 40; i < 52; i++) {
-			randomQuestion();
-			imgpath = "questions/practice/" + difficulty + "/" + "calculus" + "/" + questionnum + ".webp";
-			questionlist[i] = imgpath
+			questionlist[i] = randomQuestion(imagelist3);
 		}
-		pkey = difficulty + "statistics";
-		numlist.length = 0;
-		numList();
+		var imagelist4 = createImageList(difficulty, "statistics")
 		for (let i = 52; i < 61; i++) {
-			randomQuestion();
-			imgpath = "questions/practice/" + difficulty + "/" + "statistics" + "/" + questionnum + ".webp";
-			questionlist[i] = imgpath
+			questionlist[i] = randomQuestion(imagelist4);
 		}
 	}
 
 	//this function creates a questionlist for regular test mode
 	function questionListMaker () {
 		for (let i=1; i < 61; i++) {
-		imgpath = "questions/test/" + year + "/" + difficulty + "/" + i.toString() + ".webp";
+		imgpath = imagepaths.find(path => path.includes(year.slice(-2)+qualifiers[difficulty][0]+i.toString().padStart(2, "0")))
 		questionlist[i] = imgpath
 		}
 	}
@@ -342,7 +327,6 @@
 		difficulty = document.querySelector('input[name="difficultyp"]:checked')?.value;
 		questiontype = document.querySelector('input[name="questiontypep"]:checked')?.value;
 		mode = "Practice";
-		pkey = difficulty + questiontype;
 		
 		if (!questiontype || !difficulty) {
 			document.getElementById("settingsalertbox").style.display = "flex";
@@ -353,9 +337,8 @@
 		currentpage = "practicepage";
 		document.getElementById("practicesettings").style.display = "none";
 		document.getElementById("practicepage").style.display = "block";
-		window.numList()
-		window.randomQuestion()
-		imgpath = "questions/practice/" + difficulty + "/" + questiontype + "/" + questionnum + ".webp";
+		pquestionlist = createImageList(difficulty, questiontype);
+		imgpath = randomQuestion(pquestionlist);
 		document.getElementById("practicequestion").src = imgpath;
 		time = totaltime = datetime = Date.now();
 		document.addEventListener("keydown", function(e) {
@@ -483,25 +466,14 @@
 	function practiceNext() {
 	if (document.getElementById("practicepage").style.display === "block") {
 		document.querySelectorAll('input[name="practiceanswer"]').forEach(rb => rb.checked = false);
-		if (maxnum[pkey] != "0") {
-			randomQuestion();
-			imgpath = "questions/practice/" + difficulty + "/" + questiontype + "/" + questionnum + ".webp";
+		if (pquestionlist.length != "0") {
+			imgpath = randomQuestion(pquestionlist);
 			document.getElementById("practicequestion").src = imgpath;
 		} else {
-			totaltime = Date.now() - totaltime
+			practiceEndSession();
 			document.getElementById("questionscomplete").style.display = "flex";
 			setTimeout(function () {
 				document.getElementById("questionscomplete").style.display = "none";
-				document.getElementById("practicepage").style.display = "none";
-				document.getElementById("practiceend").style.display = "block";
-				document.getElementById("questionsattemptedpractice").textContent = questionstotal;
-				document.getElementById("questionscorrectpractice").textContent = questionscorrect;
-				document.getElementById("accuracypractice").textContent = Math.round(questionscorrect / questionstotal * 1000) / 10 + "%";
-				if (totaltime > 60000) {
-				document.getElementById("timeelapsedpractice").textContent = Math.round(totaltime / 60000 * 100) / 100 + " minutes";
-				} else {
-				document.getElementById("timeelapsedpractice").textContent = Math.round(totaltime / 1000 * 100) / 100 + " seconds";
-				}
 			}, 5000);
 		}
 		time = Date.now();
