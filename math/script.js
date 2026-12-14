@@ -180,6 +180,7 @@
 	currentpage = "rtestsettings";
 	})
 
+	//this function creates a subset of the main list of images that contain the specificed qualifiers and returns it
 	function createImageList(difficulty, questiontype) {
 		var difficultyqualifiers = qualifiers[difficulty]
 		var questionqualifiers = qualifiers[questiontype]
@@ -200,6 +201,7 @@
 		return imagelist
 	}
 
+	//this function takes a random item from the specified array, and returns it, while removing it from the array
 	function randomQuestion(questionarray) {
 		var numtemp = Math.floor(Math.random() * Number(questionarray.length));
 		var questionpath = questionarray[numtemp];
