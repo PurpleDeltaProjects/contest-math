@@ -55,7 +55,7 @@
 	}
 
 	//this is setup for the different modes
-	let questiontype, difficulty, year, mode, pkey, questionnum, imgpath, time, totaltime, accuracy, baccuracy, caccuracy, paccuracy, imgpathcheck, answervalue, currentquestion, interval, alertboxcondition, abouttime, timeelapsedstring, accuracystring, baccuracystring, caccuracystring, paccuracystring, datetime, newlog, imagepaths;
+	let questiontype, difficulty, year, mode, pkey, questionnum, imgpath, time, totaltime, accuracy, baccuracy, caccuracy, paccuracy, imgpathcheck, answervalue, currentquestion, interval, alertboxcondition, abouttime, timeelapsedstring, accuracystring, baccuracystring, caccuracystring, paccuracystring, datetime, newlog, imagepaths, pquestionlist;
 	let questionstotal = 0;
 	let questionscorrect = 0;
 	let bquestionstotal = 0;
